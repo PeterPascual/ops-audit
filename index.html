@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pascual Ops Audit — Find the money leaking out of your business</title>
+<meta name="description" content="A one-week, flat-fee operations audit for small business owners. You give 30 minutes; you get a report showing exactly where money is leaking — plus one fix, already built. $500 flat, or free if nothing is found.">
+<meta property="og:title" content="Pascual Ops Audit">
+<meta property="og:description" content="Your business is leaking money. I'll find where. One week, $500 flat — or free if I find nothing.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f1e3;
+    --paper-deep: #efe6cf;
+    --ink: #1d1a12;
+    --ink-soft: #4d4638;
+    --ink-faint: #7d745f;
+    --ledger-green: #0e5233;
+    --leak-red: #9e2b12;
+    --rule: rgba(29, 26, 18, 0.22);
+    --rule-strong: rgba(29, 26, 18, 0.75);
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Public Sans", -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  /* paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000;
+  }
+  .sheet { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- letterhead ---------- */
+  header {
+    border-bottom: 3px double var(--rule-strong);
+    padding: 26px 0 18px;
+  }
+  .letterhead {
+    display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .letterhead .firm {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+  }
+  .letterhead .firm span { color: var(--ledger-green); }
+  .letterhead .docno {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-faint);
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 84px 0 30px; position: relative; }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+    letter-spacing: 0.24em; text-transform: uppercase; color: var(--leak-red);
+    margin-bottom: 26px;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(46px, 8.2vw, 84px);
+    line-height: 1.02; letter-spacing: -0.015em;
+    max-width: 14ch;
+  }
+  .hero h1 em { font-style: italic; color: var(--ledger-green); }
+  .hero .sub {
+    margin-top: 30px; max-width: 56ch; font-size: 18.5px; color: var(--ink-soft);
+  }
+  .hero .sub strong { color: var(--ink); font-weight: 600; }
+
+  /* stamp */
+  .stamp {
+    position: absolute; right: 0; top: 66px;
+    width: 172px; height: 172px; border-radius: 50%;
+    border: 2.5px solid var(--leak-red); color: var(--leak-red);
+    display: grid; place-content: center; text-align: center;
+    font-family: var(--mono); font-weight: 600; font-size: 13px;
+    line-height: 1.5; letter-spacing: 0.14em; text-transform: uppercase;
+    transform: rotate(9deg); opacity: 0.85;
+    box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 7px var(--leak-red);
+    mix-blend-mode: multiply;
+  }
+  .stamp b { font-size: 25px; letter-spacing: 0.02em; display: block; margin: 2px 0; }
+  @media (max-width: 760px) {
+    .stamp { position: static; transform: rotate(-4deg); margin: 40px auto 0; }
+  }
+
+  /* ---------- ledger strip ---------- */
+  .ledger {
+    margin: 64px 0 0; border-top: 1px solid var(--rule-strong);
+    border-bottom: 3px double var(--rule-strong);
+  }
+  .ledger-row {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 15px 4px; border-bottom: 1px solid var(--rule);
+    font-size: 16.5px;
+  }
+  .ledger-row:last-child { border-bottom: none; }
+  .ledger-row .label { font-weight: 500; white-space: nowrap; }
+  .ledger-row .dots {
+    flex: 1; border-bottom: 2px dotted var(--rule); transform: translateY(-5px);
+    min-width: 30px;
+  }
+  .ledger-row .value {
+    font-family: var(--mono); font-weight: 600; font-size: 16px; white-space: nowrap;
+  }
+  .ledger-row .value.green { color: var(--ledger-green); }
+  .ledger-row .value.red { color: var(--leak-red); }
+
+  /* ---------- sections ---------- */
+  section { padding: 78px 0 8px; }
+  .sec-head {
+    display: flex; align-items: baseline; gap: 16px; margin-bottom: 34px;
+    border-bottom: 1px solid var(--rule-strong); padding-bottom: 12px;
+  }
+  .sec-head .num {
+    font-family: var(--mono); font-size: 13px; font-weight: 600;
+    color: var(--leak-red); letter-spacing: 0.1em;
+  }
+  .sec-head h2 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 38px);
+    letter-spacing: -0.01em;
+  }
+
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-left: 1px solid var(--rule); }
+  .step { padding: 6px 26px 20px; border-right: 1px solid var(--rule); }
+  .step .n {
+    font-family: var(--serif); font-style: italic; font-size: 52px;
+    color: var(--ledger-green); line-height: 1;
+  }
+  .step h3 { font-size: 16px; font-weight: 700; margin: 14px 0 8px; letter-spacing: 0.01em; }
+  .step p { font-size: 15.5px; color: var(--ink-soft); }
+  .step .tag {
+    display: inline-block; margin-top: 12px; font-family: var(--mono); font-size: 12px;
+    color: var(--ink-faint); letter-spacing: 0.06em;
+  }
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: 1fr; border-left: none; border-top: 1px solid var(--rule); }
+    .step { border-right: none; border-bottom: 1px solid var(--rule); padding: 20px 4px; }
+  }
+
+  /* what you get */
+  .gets { display: grid; gap: 0; }
+  .get {
+    display: grid; grid-template-columns: 200px 1fr; gap: 24px;
+    padding: 24px 4px; border-bottom: 1px solid var(--rule); align-items: baseline;
+  }
+  .get h3 { font-family: var(--serif); font-size: 24px; font-weight: 400; font-style: italic; }
+  .get p { color: var(--ink-soft); font-size: 16px; }
+  .get p strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 640px) { .get { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* findings */
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 720px) { .findings { grid-template-columns: 1fr; } }
+  .finding {
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    padding: 28px 28px 24px;
+    position: relative;
+    box-shadow: 3px 4px 0 rgba(29,26,18,0.12);
+  }
+  .finding .case {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--ink-faint); margin-bottom: 14px;
+  }
+  .finding .amount {
+    font-family: var(--mono); font-size: 30px; font-weight: 600; color: var(--leak-red);
+    letter-spacing: -0.02em;
+  }
+  .finding .amount small { font-size: 14px; font-weight: 500; color: var(--ink-faint); letter-spacing: 0; }
+  .finding p { margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+  .finding .outcome {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dotted var(--rule);
+    font-size: 14.5px; color: var(--ledger-green); font-weight: 600;
+  }
+
+  /* guarantee */
+  .guarantee {
+    border: 2.5px solid var(--ledger-green);
+    padding: 44px 44px 40px; text-align: center; position: relative;
+    box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7.5px var(--ledger-green);
+  }
+  .guarantee .g-kicker {
+    font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.26em;
+    text-transform: uppercase; color: var(--ledger-green); margin-bottom: 18px;
+  }
+  .guarantee h2 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4.4vw, 40px);
+    line-height: 1.15; max-width: 24ch; margin: 0 auto;
+  }
+  .guarantee p { margin: 18px auto 0; max-width: 52ch; color: var(--ink-soft); font-size: 16px; }
+  @media (max-width: 640px) { .guarantee { padding: 32px 22px 28px; } }
+
+  /* who */
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 720px) { .who { grid-template-columns: 1fr; } }
+  .who p { color: var(--ink-soft); font-size: 16px; margin-bottom: 14px; }
+  .who p strong { color: var(--ink); font-weight: 600; }
+  .who .aside {
+    border-left: 3px solid var(--ledger-green); padding: 4px 0 4px 22px;
+    font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.45;
+    color: var(--ink);
+  }
+
+  /* cta */
+  .cta { text-align: center; padding: 90px 0 60px; }
+  .cta h2 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 5.5vw, 54px);
+    letter-spacing: -0.01em;
+  }
+  .cta h2 em { font-style: italic; color: var(--ledger-green); }
+  .cta p { margin: 18px auto 0; max-width: 46ch; color: var(--ink-soft); }
+  .cta .btn {
+    display: inline-block; margin-top: 34px;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: 0.06em;
+    padding: 18px 38px; text-decoration: none;
+    border: 1px solid var(--ink);
+    box-shadow: 4px 5px 0 rgba(29,26,18,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .cta .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 8px 0 rgba(29,26,18,0.25); }
+  .cta .alt { margin-top: 16px; font-size: 14px; color: var(--ink-faint); font-family: var(--mono); }
+
+  /* footer */
+  footer {
+    border-top: 3px double var(--rule-strong);
+    padding: 22px 0 46px; margin-top: 20px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--ink-faint); letter-spacing: 0.06em;
+  }
+
+  /* reveal on scroll — hidden state only applies once JS confirms the observer works */
+  .reveal { transition: opacity 0.7s ease, transform 0.7s ease; }
+  html.js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .reveal:not(.in) { opacity: 1; transform: none; }
+    .reveal { transition: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <div class="letterhead">
+      <div class="firm">Pascual <span>Ops Audit</span></div>
+      <div class="docno">PREPARED FOR: YOUR BUSINESS &nbsp;·&nbsp; TERMS: $500 FLAT, NET 7 DAYS</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="kicker">Operations · Billing · Staffing · Software</div>
+    <h1>Your business is leaking money. <em>I'll find where.</em></h1>
+    <p class="sub">A one-week, flat-fee operations audit for small business owners. You give me <strong>30 minutes and a few reports</strong>; you get back a document showing exactly where the money goes — <strong>plus one fix, already built.</strong></p>
+    <div class="stamp" aria-hidden="true">Flat fee<b>$500</b>or it's free</div>
+  </div>
+
+  <div class="ledger reveal">
+    <div class="ledger-row"><span class="label">Your time required</span><span class="dots"></span><span class="value">30 minutes + a few report exports</span></div>
+    <div class="ledger-row"><span class="label">Turnaround</span><span class="dots"></span><span class="value">7 days</span></div>
+    <div class="ledger-row"><span class="label">Fee</span><span class="dots"></span><span class="value green">$500, flat — no upsell, no retainer</span></div>
+    <div class="ledger-row"><span class="label">If I find nothing worth the fee</span><span class="dots"></span><span class="value red">$0 — you don't pay</span></div>
+  </div>
+
+  <section id="how">
+    <div class="sec-head reveal"><span class="num">SEC. 01</span><h2>How it works</h2></div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>We talk for 30 minutes</h3>
+        <p>You tell me what the business runs on, what the last problem you found out about too late was, and where the headaches are. Then you send me a few exports your software already produces.</p>
+        <span class="tag">YOUR TIME: 30 MIN</span>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>I dig for a week</h3>
+        <p>I take your numbers apart against industry benchmarks — billing that never happened, hours that don't match revenue, subscriptions doing nothing, work you're paying twice for.</p>
+        <span class="tag">YOUR TIME: 0 MIN</span>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>You get the report</h3>
+        <p>Every leak, in dollars per year, with the evidence. Plus a recommendation for each — and the easiest fix isn't described, it's <em>delivered</em>, working, with the report.</p>
+        <span class="tag">YOUR TIME: 30 MIN</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="get">
+    <div class="sec-head reveal"><span class="num">SEC. 02</span><h2>What you get</h2></div>
+    <div class="gets reveal">
+      <div class="get">
+        <h3>The Leak Report</h3>
+        <p>Every finding quantified in <strong>dollars per year</strong>, with the math shown. Not "improve your billing processes" — instead: <strong>"41 late pickups last month, 6 were billed, ≈ $16,800/yr uncollected."</strong></p>
+      </div>
+      <div class="get">
+        <h3>Straight answers</h3>
+        <p>For each leak: the cheapest thing that actually fixes it. <strong>If a $12/month tool solves your problem, that's my recommendation.</strong> I don't sell software, and I don't take commissions from anyone I recommend.</p>
+      </div>
+      <div class="get">
+        <h3>One fix, built</h3>
+        <p>The report ships with the easiest win already done — a working tool, a rewritten process, a drafted letter, a dashboard. <strong>Something you can use the same day</strong>, not a proposal for more work.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="findings">
+    <div class="sec-head reveal"><span class="num">SEC. 03</span><h2>Findings from recent audits</h2></div>
+    <div class="findings reveal">
+      <div class="finding">
+        <div class="case">Case file · Two-location childcare business</div>
+        <div class="amount">≈ $16,800 <small>/ year</small></div>
+        <p>Late pickups and early drop-offs logged by the check-in software but never billed, plus late-payment fees waived inconsistently. The owner — hands-off, two centers — had no way to see it.</p>
+        <div class="outcome">→ Delivered: a weekly owner's digest that flags every unbilled hour automatically.</div>
+      </div>
+      <div class="finding">
+        <div class="case">Case file · Self-managing landlord</div>
+        <div class="amount">≈ $3,400 <small>/ year saved</small></div>
+        <p>Owner was about to hire a property manager at 8–12% of rent just to escape maintenance coordination. The audit found a $28/month coordination service that takes the calls, dispatches his own vendors, and chases jobs to done.</p>
+        <div class="outcome">→ Recommendation: don't build, don't hire — subscribe. Audit fee recovered 6× in year one.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guarantee">
+    <div class="guarantee reveal">
+      <div class="g-kicker">The guarantee, in writing</div>
+      <h2>If the report doesn't identify at least $500 in annual recoverable money, you pay nothing.</h2>
+      <p>Recoverable means specific and actionable — dollars you can start collecting or stop losing within 90 days, not theoretical "efficiency gains." You judge whether the report clears the bar.</p>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="sec-head reveal"><span class="num">SEC. 04</span><h2>Who's doing the digging</h2></div>
+    <div class="who reveal">
+      <div>
+        <p><strong>Peter Pascual</strong>, working with an AI research team that can read every line of every export you send, benchmark your numbers against your industry overnight, and build working software in days — capacity that used to require a consulting firm.</p>
+        <p>The model is simple: I keep the audits cheap and flat-fee because I'd rather do many of them honestly than stretch one into a retainer. Most of my clients come from someone who got a report and showed it to a friend.</p>
+      </div>
+      <div class="aside">"The report has to pay for itself by the first finding. If it doesn't, it's free — that's the whole pitch."</div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>Thirty minutes. <em>Worst case, a free report.</em></h2>
+    <p>Tell me what kind of business you run and what's been eating at you. I'll tell you honestly whether an audit is worth it — some businesses are already tight.</p>
+    <a class="btn" href="mailto:pascualpeter7@gmail.com?subject=Ops%20audit%20—%20my%20business">START THE CONVERSATION →</a>
+    <div class="alt">or just text me — most of these start as a conversation anyway</div>
+  </div>
+
+  <footer>
+    <span>PASCUAL OPS AUDIT</span>
+    <span>FLAT-FEE OPERATIONS AUDITS FOR SMALL BUSINESS</span>
+  </footer>
+</div>
+
+<script>
+  // Reveal-on-scroll as pure enhancement: a working IntersectionObserver always
+  // fires its callback once for newly observed elements, so if nothing fires
+  // shortly after observing, the environment is broken — show everything.
+  if ("IntersectionObserver" in window) {
+    document.documentElement.classList.add("js");
+    let fired = false;
+    const io = new IntersectionObserver((entries) => {
+      fired = true;
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+    setTimeout(() => {
+      if (!fired) document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+    }, 1200);
+  }
+</script>
+</body>
+</html>

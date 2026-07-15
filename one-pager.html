@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pascual Ops Audit — One-Pager</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f1e3;
+    --ink: #1d1a12;
+    --ink-soft: #4d4638;
+    --ink-faint: #7d745f;
+    --green: #0e5233;
+    --red: #9e2b12;
+    --rule: rgba(29, 26, 18, 0.25);
+    --rule-strong: rgba(29, 26, 18, 0.75);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Public Sans", sans-serif;
+    background: #d8d2c2;
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center; padding: 24px 8px;
+  }
+  .page {
+    background: var(--paper);
+    width: 8.5in; min-height: 11in;
+    padding: 0.65in 0.7in;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+  }
+  header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 3px double var(--rule-strong); padding-bottom: 10px;
+  }
+  .firm { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+  .firm span { color: var(--green); }
+  .docno { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--ink-faint); letter-spacing: 0.06em; }
+
+  .hero { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; padding: 26px 0 6px; }
+  h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 37px; line-height: 1.05; max-width: 15ch; }
+  h1 em { font-style: italic; color: var(--green); }
+  .sub { margin-top: 12px; color: var(--ink-soft); max-width: 52ch; font-size: 13.5px; }
+  .sub strong { color: var(--ink); }
+  .stamp {
+    flex-shrink: 0; width: 118px; height: 118px; border-radius: 50%;
+    border: 2px solid var(--red); color: var(--red);
+    display: grid; place-content: center; text-align: center;
+    font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 9.5px;
+    line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase;
+    transform: rotate(8deg);
+    box-shadow: inset 0 0 0 3.5px var(--paper), inset 0 0 0 5px var(--red);
+  }
+  .stamp b { font-size: 18px; display: block; margin: 1px 0; }
+
+  .ledger { margin: 16px 0 0; border-top: 1px solid var(--rule-strong); border-bottom: 3px double var(--rule-strong); }
+  .row { display: flex; align-items: baseline; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--rule); font-size: 12.5px; }
+  .row:last-child { border-bottom: none; }
+  .row .label { font-weight: 500; }
+  .row .dots { flex: 1; border-bottom: 1.5px dotted var(--rule); transform: translateY(-4px); }
+  .row .value { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px; }
+  .row .green { color: var(--green); }
+  .row .red { color: var(--red); }
+
+  h2 {
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--red);
+    border-bottom: 1px solid var(--rule-strong); padding-bottom: 5px; margin: 22px 0 10px;
+  }
+  .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .step h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+  .step h3 .n { font-family: "Instrument Serif", serif; font-style: italic; color: var(--green); font-weight: 400; font-size: 17px; margin-right: 5px; }
+  .step p { font-size: 11.8px; color: var(--ink-soft); }
+
+  .findings { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .finding { border: 1px solid var(--rule); padding: 12px 14px; background: rgba(29,26,18,0.03); }
+  .finding .case { font-family: "IBM Plex Mono", monospace; font-size: 8.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+  .finding .amount { font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 600; color: var(--red); margin: 4px 0 3px; }
+  .finding .amount small { font-size: 10px; color: var(--ink-faint); font-weight: 500; }
+  .finding p { font-size: 11.3px; color: var(--ink-soft); }
+  .finding .outcome { margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--green); }
+
+  .guarantee {
+    margin-top: 20px; border: 2px solid var(--green); text-align: center; padding: 16px 30px 15px;
+    box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5.5px var(--green);
+  }
+  .guarantee p { font-family: "Instrument Serif", serif; font-size: 19px; line-height: 1.3; }
+  .guarantee small { display: block; margin-top: 5px; font-family: "Public Sans", sans-serif; font-size: 11px; color: var(--ink-soft); }
+
+  footer {
+    margin-top: 22px; border-top: 3px double var(--rule-strong); padding-top: 10px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: "IBM Plex Mono", monospace; font-size: 10.5px; letter-spacing: 0.05em;
+  }
+  footer .contact { font-weight: 600; font-size: 12px; }
+  footer .contact span { color: var(--green); }
+
+  @media print {
+    body { background: none; padding: 0; }
+    .page { box-shadow: none; width: auto; min-height: auto; padding: 0; }
+    @page { size: letter; margin: 0.55in 0.6in; }
+  }
+  @media (max-width: 700px) {
+    .page { width: 100%; min-height: auto; padding: 24px 18px; }
+    .hero { flex-direction: column; }
+    .steps, .findings { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="firm">Pascual <span>Ops Audit</span></div>
+    <div class="docno">FLAT-FEE OPERATIONS AUDIT · ONE-PAGE SUMMARY</div>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Your business is leaking money. <em>I'll find where.</em></h1>
+      <p class="sub">A one-week, flat-fee operations audit for small business owners. You give me <strong>30 minutes and a few reports</strong>; you get a document showing exactly where the money goes — <strong>plus one fix, already built.</strong></p>
+    </div>
+    <div class="stamp">Flat fee<b>$500</b>or it's free</div>
+  </div>
+
+  <div class="ledger">
+    <div class="row"><span class="label">Your time required</span><span class="dots"></span><span class="value">30 min + a few report exports</span></div>
+    <div class="row"><span class="label">Turnaround</span><span class="dots"></span><span class="value">7 days</span></div>
+    <div class="row"><span class="label">Fee</span><span class="dots"></span><span class="value green">$500 flat — no upsell, no retainer</span></div>
+    <div class="row"><span class="label">If I find nothing worth the fee</span><span class="dots"></span><span class="value red">$0 — you don't pay</span></div>
+  </div>
+
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><h3><span class="n">1</span>We talk — 30 min</h3><p>What the business runs on, where the headaches are, what you last found out about too late. You send a few exports your software already produces.</p></div>
+    <div class="step"><h3><span class="n">2</span>I dig — 7 days</h3><p>Your numbers vs. industry benchmarks: billing that never happened, hours that don't match revenue, subscriptions doing nothing, work paid twice.</p></div>
+    <div class="step"><h3><span class="n">3</span>You get the report</h3><p>Every leak in dollars per year with evidence, the cheapest real fix for each — and the easiest one delivered, working, same day.</p></div>
+  </div>
+
+  <h2>Findings from recent audits</h2>
+  <div class="findings">
+    <div class="finding">
+      <div class="case">Two-location childcare business</div>
+      <div class="amount">≈ $16,800 <small>/ YEAR</small></div>
+      <p>Late pickups logged by check-in software but never billed; late fees waived inconsistently. Hands-off owner had no way to see it.</p>
+      <div class="outcome">→ Delivered: weekly owner's digest flagging every unbilled hour.</div>
+    </div>
+    <div class="finding">
+      <div class="case">Self-managing landlord</div>
+      <div class="amount">≈ $3,400 <small>/ YEAR SAVED</small></div>
+      <p>About to hire a property manager at 8–12% of rent. Audit found a $28/month coordination service using his own preferred vendors.</p>
+      <div class="outcome">→ Don't build, don't hire — subscribe. Fee recovered 6× in year one.</div>
+    </div>
+  </div>
+
+  <div class="guarantee">
+    <p>If the report doesn't identify at least $500 in annual recoverable money, you pay nothing.</p>
+    <small>Recoverable = dollars you can start collecting or stop losing within 90 days. You judge whether it clears the bar.</small>
+  </div>
+
+  <footer>
+    <span>PASCUAL OPS AUDIT</span>
+    <span class="contact">Peter Pascual · <span>pascualpeter7@gmail.com</span></span>
+  </footer>
+</div>
+</body>
+</html>
